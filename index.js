@@ -35,6 +35,7 @@ async function run() {
     const commentsCollection = client
       .db("clarityInsights")
       .collection("comments");
+    const likesCollection = client.db("clarityInsights").collection("likes");
 
     app.post("/insights", async (req, res) => {
       const insight = req.body;
@@ -81,6 +82,12 @@ async function run() {
       console.log(articleId);
       const query = { postId: articleId };
       const result = await commentsCollection.find(query).toArray();
+      res.send(result);
+    });
+    app.post("/likes", async (req, res) => {
+      const likes = req.body;
+      console.log(likes);
+      const result = await likesCollection.insertOne(likes);
       res.send(result);
     });
   } finally {
