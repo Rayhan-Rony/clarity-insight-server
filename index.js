@@ -32,6 +32,9 @@ async function run() {
     const insightsCollection = client
       .db("clarityInsights")
       .collection("allInsights");
+    const commentsCollection = client
+      .db("clarityInsights")
+      .collection("comments");
 
     app.post("/insights", async (req, res) => {
       const insight = req.body;
@@ -65,6 +68,13 @@ async function run() {
       const result = await insightsCollection.findOne(query);
       res.send(result);
       // console.log(id);
+    });
+
+    app.post("/comments", async (req, res) => {
+      const comments = req.body;
+      console.log(comments);
+      const result = await commentsCollection.insertOne(comments);
+      res.send(result);
     });
   } finally {
     // Ensures that the client will close when you finish/error
