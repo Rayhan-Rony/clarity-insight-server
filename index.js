@@ -35,8 +35,20 @@ async function run() {
 
     app.post("/insights", async (req, res) => {
       const insight = req.body;
+      const parsedDate = new Date(insight.date);
+      console.log(parsedDate);
+      insight.date = parsedDate;
 
       const result = await insightsCollection.insertOne(insight);
+      res.send(result);
+    });
+    app.get("/insights", async (req, res) => {
+      const result = await insightsCollection
+        .find()
+        .sort({ date: -1 })
+        .limit(6)
+        .toArray();
+      // console.log(result);
       res.send(result);
     });
   } finally {
