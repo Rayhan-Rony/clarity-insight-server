@@ -76,6 +76,13 @@ async function run() {
       const result = await commentsCollection.insertOne(comments);
       res.send(result);
     });
+    app.get("/comments/:articleId", async (req, res) => {
+      const articleId = req.params.articleId;
+      console.log(articleId);
+      const query = { postId: articleId };
+      const result = await commentsCollection.find(query).toArray();
+      res.send(result);
+    });
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
