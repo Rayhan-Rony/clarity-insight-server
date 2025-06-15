@@ -1,7 +1,7 @@
 const express = require("express");
 const app = express();
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const port = process.env.PORT || 3000;
 
 // middleWare
@@ -50,6 +50,21 @@ async function run() {
         .toArray();
       // console.log(result);
       res.send(result);
+    });
+    app.get("/allInsights", async (req, res) => {
+      const result = await insightsCollection
+        .find()
+
+        .toArray();
+      // console.log(result);
+      res.send(result);
+    });
+    app.get("/insights/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await insightsCollection.findOne(query);
+      res.send(result);
+      // console.log(id);
     });
   } finally {
     // Ensures that the client will close when you finish/error
