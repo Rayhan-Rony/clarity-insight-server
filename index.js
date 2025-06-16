@@ -37,6 +37,7 @@ async function run() {
       .collection("comments");
     const likesCollection = client.db("clarityInsights").collection("likes");
 
+    // article api
     app.post("/insights", async (req, res) => {
       const insight = req.body;
       const parsedDate = new Date(insight.date);
@@ -71,6 +72,7 @@ async function run() {
       // console.log(id);
     });
 
+    // api for comments
     app.post("/comments", async (req, res) => {
       const comments = req.body;
       console.log(comments);
@@ -84,11 +86,37 @@ async function run() {
       const result = await commentsCollection.find(query).toArray();
       res.send(result);
     });
-    app.post("/likes", async (req, res) => {
+
+    // api for likes
+    app.post("/likes/:id", async (req, res) => {
+      const id = req.params.id;
+
       const likes = req.body;
-      console.log(likes);
-      const result = await likesCollection.insertOne(likes);
-      res.send(result);
+
+      const query = { postId: id };
+      const existingLike = await likesCollection.findOne(query);
+
+      if (existingLike) {
+        const filter = { postId: id };
+        const updatedDoc = {
+          $set: { likesCount: likes.likesCount },
+        };
+        const result = await likesCollection.updateOne(filter, updatedDoc);
+        res.send(result);
+      } else {
+        const result = await likesCollection.insertOne(likes);
+        res.send(result);
+      }
+      app.get("/likes/:articleId", async (req, res) => {
+        const articleId = req.params.articleId;
+        console.log(articleId);
+        const query = { postId: articleId };
+        const result = await likesCollection.findOne(query);
+        res.send(result);
+      });
+
+      // const result = await likesCollection.insertOne(likes);
+      // res.send(result);
     });
   } finally {
     // Ensures that the client will close when you finish/error
