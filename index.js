@@ -23,9 +23,9 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
@@ -107,22 +107,33 @@ async function run() {
         const result = await likesCollection.insertOne(likes);
         res.send(result);
       }
-      app.get("/likes/:articleId", async (req, res) => {
-        const articleId = req.params.articleId;
-        console.log(articleId);
-        const query = { postId: articleId };
-        const result = await likesCollection.findOne(query);
-        res.send(result);
-      });
-
-      // const result = await likesCollection.insertOne(likes);
-      // res.send(result);
     });
+    app.get("/likes/:articleId", async (req, res) => {
+      const articleId = req.params.articleId;
+      console.log(articleId);
+      const query = { postId: articleId };
+      //
+      const result = await likesCollection.findOne(query);
+      res.send(result);
+    });
+    app.get("/myArticles", async (req, res) => {
+      const myEmail = req.query.email;
+      console.log("hit");
+      const query = {
+        email: myEmail,
+      };
+      const result = await insightsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    // const result = await likesCollection.insertOne(likes);
+    // res.send(result);
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
   }
 }
+
 run().catch(console.dir);
 
 app.get("/", (req, res) => {
