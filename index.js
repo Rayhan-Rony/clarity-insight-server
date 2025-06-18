@@ -125,6 +125,28 @@ async function run() {
       const result = await insightsCollection.find(query).toArray();
       res.send(result);
     });
+    app.patch("/myArticles", async (req, res) => {
+      const info = req.body;
+      const filter = { _id: new ObjectId(req.body.id) };
+      console.log(req.body);
+      const updatedDoc = {
+        $set: {
+          content: req.body.content,
+          thumbnail_image: req.body.photo,
+          category_name: req.body.categoryName,
+          title: req.body.title,
+        },
+      };
+      const result = await insightsCollection.updateOne(filter, updatedDoc);
+      res.send(result);
+    });
+    app.delete("/myArticles/:id", async (req, res) => {
+      const id = req.params.id;
+      console.log(id);
+      const query = { _id: new ObjectId(id) };
+      const result = await insightsCollection.deleteOne(query);
+      res.send(result);
+    });
 
     // const result = await likesCollection.insertOne(likes);
     // res.send(result);
