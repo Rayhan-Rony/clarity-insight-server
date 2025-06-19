@@ -36,6 +36,9 @@ async function run() {
       .db("clarityInsights")
       .collection("comments");
     const likesCollection = client.db("clarityInsights").collection("likes");
+    const categoriesCollection = client
+      .db("clarityInsights")
+      .collection("categories");
 
     // article api
     app.post("/insights", async (req, res) => {
@@ -145,6 +148,10 @@ async function run() {
       console.log(id);
       const query = { _id: new ObjectId(id) };
       const result = await insightsCollection.deleteOne(query);
+      res.send(result);
+    });
+    app.get("/categories", async (req, res) => {
+      const result = await categoriesCollection.find().toArray();
       res.send(result);
     });
 
