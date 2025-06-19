@@ -154,6 +154,15 @@ async function run() {
       const result = await categoriesCollection.find().toArray();
       res.send(result);
     });
+    app.get("/category/:name", async (req, res) => {
+      console.log(req.params.name);
+      const name = req.params.name;
+      const query = {
+        category_name: name,
+      };
+      const result = await insightsCollection.find(query).toArray();
+      res.send(result);
+    });
 
     // const result = await likesCollection.insertOne(likes);
     // res.send(result);
