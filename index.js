@@ -1,5 +1,6 @@
 const express = require("express");
 const app = express();
+require("dotenv").config();
 const cors = require("cors");
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const port = process.env.PORT || 3000;
@@ -8,8 +9,7 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-const uri =
-  "mongodb+srv://clarityInsights:TV2eLItVW3215NeR@cluster0.2eivw68.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.2eivw68.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -22,13 +22,6 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
-    // await client.connect();
-    // Send a ping to confirm a successful connection
-    // await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!"
-    );
     const insightsCollection = client
       .db("clarityInsights")
       .collection("allInsights");
@@ -56,7 +49,7 @@ async function run() {
         .sort({ date: -1 })
         .limit(6)
         .toArray();
-      // console.log(result);
+
       res.send(result);
     });
     app.get("/allInsights", async (req, res) => {
@@ -64,7 +57,7 @@ async function run() {
         .find()
 
         .toArray();
-      // console.log(result);
+
       res.send(result);
     });
     app.get("/insights/:id", async (req, res) => {
@@ -72,19 +65,18 @@ async function run() {
       const query = { _id: new ObjectId(id) };
       const result = await insightsCollection.findOne(query);
       res.send(result);
-      // console.log(id);
     });
 
     // api for comments
     app.post("/comments", async (req, res) => {
       const comments = req.body;
-      console.log(comments);
+
       const result = await commentsCollection.insertOne(comments);
       res.send(result);
     });
     app.get("/comments/:articleId", async (req, res) => {
       const articleId = req.params.articleId;
-      console.log(articleId);
+
       const query = { postId: articleId };
       const result = await commentsCollection.find(query).toArray();
       res.send(result);
@@ -113,7 +105,7 @@ async function run() {
     });
     app.get("/likes/:articleId", async (req, res) => {
       const articleId = req.params.articleId;
-      console.log(articleId);
+
       const query = { postId: articleId };
       //
       const result = await likesCollection.findOne(query);
@@ -131,7 +123,7 @@ async function run() {
     app.patch("/myArticles", async (req, res) => {
       const info = req.body;
       const filter = { _id: new ObjectId(req.body.id) };
-      console.log(req.body);
+
       const updatedDoc = {
         $set: {
           content: req.body.content,
@@ -145,7 +137,7 @@ async function run() {
     });
     app.delete("/myArticles/:id", async (req, res) => {
       const id = req.params.id;
-      console.log(id);
+
       const query = { _id: new ObjectId(id) };
       const result = await insightsCollection.deleteOne(query);
       res.send(result);
@@ -155,7 +147,6 @@ async function run() {
       res.send(result);
     });
     app.get("/category/:name", async (req, res) => {
-      console.log(req.params.name);
       const name = req.params.name;
       const query = {
         category_name: name,
@@ -163,12 +154,7 @@ async function run() {
       const result = await insightsCollection.find(query).toArray();
       res.send(result);
     });
-
-    // const result = await likesCollection.insertOne(likes);
-    // res.send(result);
   } finally {
-    // Ensures that the client will close when you finish/error
-    // await client.close();
   }
 }
 
